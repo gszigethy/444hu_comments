@@ -71,6 +71,24 @@ test("current 444.hu build: app found through emberInspectorApps, no AMD loader"
   assert.equal(h.observers.length, 1);
   assert.ok(h.document.getElementById("comments_wrapper"));
 });
+test("app booted through visit(): router found on the application instance", async (t) => {
+  const h = domHarness(t);
+  delete h.context.requirejs;
+  h.context.emberInspectorApps = [
+    {
+      app: {
+        _applicationInstances: new Set([
+          { isDestroyed: true, __container__: { lookup: () => null } },
+          { __container__: { lookup: () => h.router } },
+        ]),
+      },
+    },
+  ];
+  await h.load(modern);
+  await h.tick(1000);
+  assert.equal(h.observers.length, 1);
+  assert.ok(h.document.getElementById("comments_wrapper"));
+});
 test("inspector list without a usable app falls back to requirejs", async (t) => {
   const h = domHarness(t);
   h.context.emberInspectorApps = [{ app: null }];
