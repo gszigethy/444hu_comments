@@ -26,7 +26,8 @@ Manifest V3 bővítmény, build lépés nélkül (nincs csomagoló vagy transpil
 Az injektált kód a **lap saját JS-kontextusában** fut (nem izolált világban),
 mert az Ember privát konténerét (`globalThis.emberInspectorApps`, régi buildnél
 `requirejs("n3/app")`;
-`router:main`) éri el.
+`router:main`) éri el. Ha az alkalmazás `app.visit()`-tel indul, a konténer
+nem az alkalmazáson, hanem a futó példányon (`_applicationInstances`) van.
 Ezért a `web_accessible_resources` bejegyzés szükséges.
 
 ### Engedélyek és regisztráció
@@ -176,7 +177,8 @@ ezek nem mind hibák, hanem javítandó/figyelendő pontok.
 - **Privát Ember-API-ra épül** (`globalThis.emberInspectorApps`, régi
   buildnél `requirejs("n3/app")`, `router:main`, DOM szelektorok): egy
   444-es oldalfrissítés eltörheti (2026 decemberében így tört el a régi
-  `requirejs` keresés). A `waitForRouter()` ha az API eltűnik, a
+  `requirejs` keresés, majd az `app.visit()`-es indulás, ahol csak a
+  futó példánynak van konténere). A `waitForRouter()` ha az API eltűnik, a
   végtelenségig, 200 ms-onként újrapróbál.
 - A hosztválasztás a pontos `444.hu` névre illeszt; egy esetleges `www.444.hu`
   a **régi frontendet** kapná. Érdemes ellenőrizni, hogy a `www` mindig átirányít-e.
