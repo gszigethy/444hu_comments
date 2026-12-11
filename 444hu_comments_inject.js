@@ -14,13 +14,29 @@ var lastUrl444hsz = null;
   function findApp() {
     var inspected = globalThis.emberInspectorApps;
     if (Array.isArray(inspected)) {
-      var entry = inspected.find((item) => item?.app?.__container__);
-      if (entry) return entry.app;
+      for (var item of inspected) {
+        var found = withContainer(item?.app);
+        if (found) return found;
+      }
     }
     if (typeof requirejs !== "function") return undefined;
     return new requirejs("n3/app").default.NAMESPACES.find(
       (namespace) => namespace.name === "n3",
     );
+  }
+
+  // With autoboot the application itself carries the container. When the
+  // page boots through app.visit() instead, only the booted application
+  // instance has one, so fall back to that instance.
+  function withContainer(application) {
+    if (!application) return undefined;
+    if (application.__container__) return application;
+    var instances = application._applicationInstances;
+    if (!instances) return undefined;
+    for (var instance of instances) {
+      if (instance?.__container__ && !instance.isDestroyed) return instance;
+    }
+    return undefined;
   }
 
   function waitForRouter() {
